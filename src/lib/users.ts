@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Db, transaction } from "./db";
+import { type Db, get, transaction } from "./db";
 
 export interface User {
   id: string;
@@ -31,15 +31,11 @@ export const DEFAULT_CATEGORIES: { name: string; kind: "income" | "expense"; col
 ];
 
 export function findUserByEmail(db: Db, email: string): UserRow | undefined {
-  return db.prepare(`SELECT ${userColumns} FROM users WHERE email = ?`).get(email) as
-    | UserRow
-    | undefined;
+  return get<UserRow>(db, `SELECT ${userColumns} FROM users WHERE email = ?`, email);
 }
 
 export function findUserById(db: Db, id: string): User | undefined {
-  const row = db.prepare(`SELECT ${userColumns} FROM users WHERE id = ?`).get(id) as
-    | UserRow
-    | undefined;
+  const row = get<UserRow>(db, `SELECT ${userColumns} FROM users WHERE id = ?`, id);
   if (!row) return undefined;
   const { passwordHash: _passwordHash, ...user } = row;
   return user;

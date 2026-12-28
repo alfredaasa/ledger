@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Db } from "./db";
+import { all, type Db, get } from "./db";
 
 export type Kind = "income" | "expense";
 
@@ -17,13 +17,11 @@ export function listCategories(db: Db, userId: string, kind?: Kind): Category[] 
     ? `SELECT ${columns} FROM categories WHERE user_id = ? AND kind = ? ORDER BY name COLLATE NOCASE`
     : `SELECT ${columns} FROM categories WHERE user_id = ? ORDER BY kind DESC, name COLLATE NOCASE`;
   const params = kind ? [userId, kind] : [userId];
-  return db.prepare(sql).all(...params) as unknown as Category[];
+  return all<Category>(db, sql, ...params);
 }
 
 export function findCategory(db: Db, userId: string, id: string): Category | undefined {
-  return db
-    .prepare(`SELECT ${columns} FROM categories WHERE id = ? AND user_id = ?`)
-    .get(id, userId) as Category | undefined;
+  return get<Category>(db, `SELECT ${columns} FROM categories WHERE id = ? AND user_id = ?`, id, userId);
 }
 
 export class DuplicateCategoryError extends Error {

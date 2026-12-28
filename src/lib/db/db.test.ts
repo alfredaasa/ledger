@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { migrate, openDatabase, transaction } from "./index";
+import { all, get, migrate, openDatabase, transaction } from "./index";
 import { migrations } from "./migrations";
 
 function seedUser(db: ReturnType<typeof openDatabase>) {
@@ -54,6 +54,18 @@ describe("database", () => {
 
     expect(db.prepare("SELECT category_id FROM transactions").get()?.category_id).toBeNull();
     expect(db.prepare("SELECT COUNT(*) AS n FROM budgets").get()?.n).toBe(0);
+  });
+
+  it("returns plain objects that can cross the server/client boundary", () => {
+    const db = openDatabase(":memory:");
+    seedUser(db);
+
+    const rows = all<{ name: string }>(db, "SELECT name FROM categories");
+    const row = get<{ name: string }>(db, "SELECT name FROM categories WHERE id = ?", "c1");
+
+    expect(Object.getPrototypeOf(rows[0])).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(row)).toBe(Object.prototype);
+    expect(get(db, "SELECT name FROM categories WHERE id = ?", "missing")).toBeUndefined();
   });
 
   it("rolls back failed transactions", () => {

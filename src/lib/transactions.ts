@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findCategory, type Kind } from "./categories";
-import type { Db } from "./db";
+import { all, type Db, get } from "./db";
 import { monthRange } from "./dates";
 
 export interface Transaction {
@@ -88,27 +88,29 @@ export function listTransactions(
 ): TransactionPage {
   const { where, params } = buildWhere(userId, filters);
 
-  const stats = db
-    .prepare(
-      `SELECT COUNT(*) AS total,
-         COALESCE(SUM(CASE WHEN t.kind = 'income' THEN t.amount_cents END), 0) AS income,
-         COALESCE(SUM(CASE WHEN t.kind = 'expense' THEN t.amount_cents END), 0) AS expense
-       FROM transactions t WHERE ${where}`,
-    )
-    .get(...params) as { total: number; income: number; expense: number };
+  const stats = get<{ total: number; income: number; expense: number }>(
+    db,
+    `SELECT COUNT(*) AS total,
+       COALESCE(SUM(CASE WHEN t.kind = 'income' THEN t.amount_cents END), 0) AS income,
+       COALESCE(SUM(CASE WHEN t.kind = 'expense' THEN t.amount_cents END), 0) AS expense
+     FROM transactions t WHERE ${where}`,
+    ...params,
+  )!;
 
   const pageCount = Math.max(1, Math.ceil(stats.total / pageSize));
   const current = Math.min(Math.max(1, Math.floor(page)), pageCount);
 
-  const items = db
-    .prepare(
-      `SELECT ${columns} FROM transactions t
-       LEFT JOIN categories c ON c.id = t.category_id
-       WHERE ${where}
-       ORDER BY t.occurred_on DESC, t.created_at DESC
-       LIMIT ? OFFSET ?`,
-    )
-    .all(...params, pageSize, (current - 1) * pageSize) as unknown as Transaction[];
+  const items = all<Transaction>(
+    db,
+    `SELECT ${columns} FROM transactions t
+     LEFT JOIN categories c ON c.id = t.category_id
+     WHERE ${where}
+     ORDER BY t.occurred_on DESC, t.created_at DESC
+     LIMIT ? OFFSET ?`,
+    ...params,
+    pageSize,
+    (current - 1) * pageSize,
+  );
 
   return {
     items,
@@ -122,13 +124,14 @@ export function listTransactions(
 }
 
 export function findTransaction(db: Db, userId: string, id: string): Transaction | undefined {
-  return db
-    .prepare(
-      `SELECT ${columns} FROM transactions t
-       LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.id = ? AND t.user_id = ?`,
-    )
-    .get(id, userId) as Transaction | undefined;
+  return get<Transaction>(
+    db,
+    `SELECT ${columns} FROM transactions t
+     LEFT JOIN categories c ON c.id = t.category_id
+     WHERE t.id = ? AND t.user_id = ?`,
+    id,
+    userId,
+  );
 }
 
 function assertCategory(db: Db, userId: string, input: TransactionInput) {

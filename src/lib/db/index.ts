@@ -52,6 +52,25 @@ export function migrate(db: Db): void {
   }
 }
 
+type Param = string | number | null;
+
+/**
+ * Runs a query and returns its rows as plain objects. node:sqlite returns rows
+ * with a null prototype, which React refuses to pass to client components.
+ */
+export function all<T>(db: Db, sql: string, ...params: Param[]): T[] {
+  return db
+    .prepare(sql)
+    .all(...params)
+    .map((row) => ({ ...row }) as T);
+}
+
+/** Like `all`, but returns only the first row (or undefined). */
+export function get<T>(db: Db, sql: string, ...params: Param[]): T | undefined {
+  const row = db.prepare(sql).get(...params);
+  return row ? ({ ...row } as T) : undefined;
+}
+
 /** Runs `fn` in a transaction, rolling back if it throws. */
 export function transaction<T>(db: Db, fn: () => T): T {
   db.exec("BEGIN");
