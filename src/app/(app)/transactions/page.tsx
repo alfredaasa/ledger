@@ -38,9 +38,17 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <>
       <div className="page-heading">
         <h1 className="page-title">Transactions</h1>
-        <Link href="/transactions/new" className="btn btn-primary">
-          + Add transaction
-        </Link>
+        <div className="heading-actions">
+          <Link href="/transactions/import" className="btn">
+            Import
+          </Link>
+          <a href={`/transactions/export?month=${month}`} className="btn" download>
+            Export CSV
+          </a>
+          <Link href="/transactions/new" className="btn btn-primary">
+            + Add transaction
+          </Link>
+        </div>
       </div>
 
       <div className="toolbar">
@@ -102,7 +110,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <div className="empty-state">
           <h2>No transactions{filtered ? " match these filters" : " this month"}</h2>
           <p className="muted">
-            <Link href="/transactions/new">Add a transaction</Link> or import a CSV file.
+            <Link href="/transactions/new">Add a transaction</Link> or{" "}
+            <Link href="/transactions/import">import a CSV file</Link>.
           </p>
         </div>
       ) : (

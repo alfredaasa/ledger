@@ -574,6 +574,63 @@ textarea {
   background: color-mix(in srgb, var(--expense) 12%, transparent);
 }
 
+/* ---------- Import ---------- */
+
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.code-sample {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+code {
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 0.9em;
+}
+
+.import-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.import-form .field {
+  flex: 1;
+}
+
+.import-form .error-text {
+  flex-basis: 100%;
+}
+
+.import-result {
+  margin-top: 1rem;
+}
+
+.import-result p {
+  margin: 0.25rem 0;
+}
+
+.import-errors {
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
 /* ---------- Categories ---------- */
 
 .category-add {
